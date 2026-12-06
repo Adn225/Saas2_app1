@@ -1,0 +1,4078 @@
+openapi: 3.0.3
+info:
+  title: EduLink Africa API
+  version: 1.0.0
+  description: API REST de la plateforme éducative EduLink Africa (MVP Marketplace).
+paths:
+  /api/v1/auth/logout/:
+    post:
+      operationId: v1_auth_logout_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/me/:
+    get:
+      operationId: v1_auth_me_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    put:
+      operationId: v1_auth_me_update
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: v1_auth_me_partial_update
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUserRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/auth/me/deactivate/:
+    post:
+      operationId: v1_auth_me_deactivate_create
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/me/roles/:
+    post:
+      operationId: v1_auth_me_roles_create
+      description: Un même compte peut cumuler les espaces parent et enseignant.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddRoleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AddRoleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AddRoleRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/auth/otp/request/:
+    post:
+      operationId: v1_auth_otp_request_create
+      description: 'Étape 1 : envoie un code à usage unique (connexion et inscription
+        confondues).'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OTPRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OTPRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OTPRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/otp/verify/:
+    post:
+      operationId: v1_auth_otp_verify_create
+      description: 'Étape 2 : vérifie le code, crée le compte au besoin et délivre
+        les jetons JWT.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OTPVerifyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OTPVerifyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OTPVerifyRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/auth/token/refresh/:
+    post:
+      operationId: v1_auth_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/v1/backoffice/audit-logs/:
+    get:
+      operationId: v1_backoffice_audit_logs_list
+      parameters:
+      - in: query
+        name: action
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - in: query
+        name: target_type
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditLogList'
+          description: ''
+  /api/v1/backoffice/kpis/:
+    get:
+      operationId: v1_backoffice_kpis_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/backoffice/payouts/:
+    get:
+      operationId: v1_backoffice_payouts_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - paid
+          - rejected
+          - requested
+        description: |-
+          * `requested` - Demandé
+          * `paid` - Versé
+          * `rejected` - Refusé
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminPayoutList'
+          description: ''
+  /api/v1/backoffice/payouts/{id}/decision/:
+    post:
+      operationId: v1_backoffice_payouts_decision_create
+      description: Enregistre le résultat d'un reversement effectué via le prestataire
+        habilité.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayoutDecisionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayoutDecisionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayoutDecisionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPayout'
+          description: ''
+  /api/v1/backoffice/users/:
+    get:
+      operationId: v1_backoffice_users_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUserList'
+          description: ''
+  /api/v1/backoffice/users/{id}/status/:
+    post:
+      operationId: v1_backoffice_users_status_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserStatusRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserStatusRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserStatusRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/backoffice/verifications/:
+    get:
+      operationId: v1_backoffice_verifications_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVerificationCaseList'
+          description: ''
+  /api/v1/backoffice/verifications/{id}/decision/:
+    post:
+      operationId: v1_backoffice_verifications_decision_create
+      description: Le badge « vérifié » n'est attribué que par cette action humaine,
+        journalisée.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecisionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DecisionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DecisionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerificationCase'
+          description: ''
+  /api/v1/bookings/:
+    get:
+      operationId: v1_bookings_list
+      description: Un utilisateur ne voit que les réservations où il est parent ou
+        enseignant.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - accepted
+          - cancelled
+          - completed
+          - confirmed
+          - declined
+          - pending
+        description: |-
+          * `pending` - En attente de l'enseignant
+          * `accepted` - Acceptée — en attente de paiement
+          * `confirmed` - Confirmée (payée)
+          * `completed` - Terminée
+          * `declined` - Refusée
+          * `cancelled` - Annulée
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBookingList'
+          description: ''
+    post:
+      operationId: v1_bookings_create
+      description: Un utilisateur ne voit que les réservations où il est parent ou
+        enseignant.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BookingCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BookingCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/bookings/{id}/:
+    get:
+      operationId: v1_bookings_retrieve
+      description: Un utilisateur ne voit que les réservations où il est parent ou
+        enseignant.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) booking.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/bookings/{id}/accept/:
+    post:
+      operationId: v1_bookings_accept_create
+      description: Un utilisateur ne voit que les réservations où il est parent ou
+        enseignant.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) booking.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/bookings/{id}/cancel/:
+    post:
+      operationId: v1_bookings_cancel_create
+      description: Un utilisateur ne voit que les réservations où il est parent ou
+        enseignant.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) booking.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/bookings/{id}/decline/:
+    post:
+      operationId: v1_bookings_decline_create
+      description: Un utilisateur ne voit que les réservations où il est parent ou
+        enseignant.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) booking.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReasonRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/v1/bookings/{id}/review/:
+    post:
+      operationId: v1_bookings_review_create
+      description: Un utilisateur ne voit que les réservations où il est parent ou
+        enseignant.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) booking.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReviewRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+          description: ''
+  /api/v1/education/levels/:
+    get:
+      operationId: v1_education_levels_list
+      parameters:
+      - in: query
+        name: cycle
+        schema:
+          type: string
+          enum:
+          - high
+          - higher
+          - middle
+          - preschool
+          - primary
+          - technical
+        description: |-
+          * `preschool` - Préscolaire
+          * `primary` - Primaire
+          * `middle` - Collège
+          * `high` - Lycée
+          * `technical` - Enseignement technique
+          * `higher` - Enseignement supérieur
+      - in: query
+        name: system
+        schema:
+          type: integer
+      - in: query
+        name: system__country
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Level'
+          description: ''
+  /api/v1/education/subjects/:
+    get:
+      operationId: v1_education_subjects_list
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Subject'
+          description: ''
+  /api/v1/geo/cities/:
+    get:
+      operationId: v1_geo_cities_list
+      parameters:
+      - in: query
+        name: country
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/City'
+          description: ''
+  /api/v1/geo/communes/:
+    get:
+      operationId: v1_geo_communes_list
+      parameters:
+      - in: query
+        name: city
+        schema:
+          type: integer
+      - in: query
+        name: city__country
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Commune'
+          description: ''
+  /api/v1/geo/countries/:
+    get:
+      operationId: v1_geo_countries_list
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Country'
+          description: ''
+  /api/v1/notifications/:
+    get:
+      operationId: v1_notifications_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNotificationList'
+          description: ''
+  /api/v1/notifications/{id}/read/:
+    post:
+      operationId: v1_notifications_read_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) notification.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NotificationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NotificationRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/parent/children/:
+    get:
+      operationId: v1_parent_children_list
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Student'
+          description: ''
+    post:
+      operationId: v1_parent_children_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StudentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StudentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+          description: ''
+  /api/v1/parent/children/{id}/:
+    get:
+      operationId: v1_parent_children_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) student profile.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+          description: ''
+    put:
+      operationId: v1_parent_children_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) student profile.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StudentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StudentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StudentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+          description: ''
+    patch:
+      operationId: v1_parent_children_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) student profile.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStudentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStudentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStudentRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+          description: ''
+    delete:
+      operationId: v1_parent_children_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) student profile.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/parent/profile/:
+    get:
+      operationId: v1_parent_profile_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParentProfile'
+          description: ''
+    put:
+      operationId: v1_parent_profile_update
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParentProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ParentProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ParentProfileRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParentProfile'
+          description: ''
+    patch:
+      operationId: v1_parent_profile_partial_update
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedParentProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedParentProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedParentProfileRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParentProfile'
+          description: ''
+  /api/v1/payments/:
+    get:
+      operationId: v1_payments_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPaymentList'
+          description: ''
+    post:
+      operationId: v1_payments_create
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: ''
+  /api/v1/payments/{id}/:
+    get:
+      operationId: v1_payments_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) payment.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: ''
+  /api/v1/payments/{id}/sandbox-complete/:
+    post:
+      operationId: v1_payments_sandbox_complete_create
+      description: 'DÉVELOPPEMENT UNIQUEMENT : simule la notification signée du prestataire
+        sandbox.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) payment.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+          description: ''
+  /api/v1/payments/webhooks/{provider}/:
+    post:
+      operationId: v1_payments_webhooks_create
+      description: Notification serveur-à-serveur du prestataire. Authentifiée par
+        signature, jamais par session.
+      parameters:
+      - in: path
+        name: provider
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/sessions/:
+    get:
+      operationId: v1_sessions_list
+      parameters:
+      - in: query
+        name: booking
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - completed
+          - in_progress
+          - scheduled
+        description: |-
+          * `scheduled` - Planifiée
+          * `in_progress` - En cours
+          * `completed` - Réalisée
+          * `cancelled` - Annulée
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSessionList'
+          description: ''
+  /api/v1/sessions/{id}/:
+    get:
+      operationId: v1_sessions_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) teaching session.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          description: ''
+  /api/v1/sessions/{id}/end/:
+    post:
+      operationId: v1_sessions_end_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) teaching session.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EndSessionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EndSessionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EndSessionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          description: ''
+  /api/v1/sessions/{id}/report/:
+    post:
+      operationId: v1_sessions_report_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) teaching session.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReportRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+          description: ''
+  /api/v1/sessions/{id}/start/:
+    post:
+      operationId: v1_sessions_start_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) teaching session.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          description: ''
+  /api/v1/teacher/availabilities/:
+    get:
+      operationId: v1_teacher_availabilities_list
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Availability'
+          description: ''
+    post:
+      operationId: v1_teacher_availabilities_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvailabilityRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AvailabilityRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AvailabilityRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Availability'
+          description: ''
+  /api/v1/teacher/availabilities/{id}/:
+    get:
+      operationId: v1_teacher_availabilities_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) teacher availability.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Availability'
+          description: ''
+    put:
+      operationId: v1_teacher_availabilities_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) teacher availability.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvailabilityRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AvailabilityRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AvailabilityRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Availability'
+          description: ''
+    patch:
+      operationId: v1_teacher_availabilities_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) teacher availability.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAvailabilityRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAvailabilityRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAvailabilityRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Availability'
+          description: ''
+    delete:
+      operationId: v1_teacher_availabilities_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) teacher availability.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/teacher/earnings/:
+    get:
+      operationId: v1_teacher_earnings_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/teacher/payouts/:
+    get:
+      operationId: v1_teacher_payouts_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPayoutList'
+          description: ''
+    post:
+      operationId: v1_teacher_payouts_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayoutRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayoutRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayoutRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payout'
+          description: ''
+  /api/v1/teacher/profile/:
+    get:
+      operationId: v1_teacher_profile_retrieve
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherOwn'
+          description: ''
+    put:
+      operationId: v1_teacher_profile_update
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeacherOwnRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TeacherOwnRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TeacherOwnRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherOwn'
+          description: ''
+    patch:
+      operationId: v1_teacher_profile_partial_update
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTeacherOwnRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTeacherOwnRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTeacherOwnRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherOwn'
+          description: ''
+  /api/v1/teacher/profile/submit-verification/:
+    post:
+      operationId: v1_teacher_profile_submit_verification_create
+      description: 'Soumet le dossier : exige une pièce d''identité et au moins un
+        diplôme.'
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherOwn'
+          description: ''
+  /api/v1/teacher/qualifications/:
+    get:
+      operationId: v1_teacher_qualifications_list
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Qualification'
+          description: ''
+    post:
+      operationId: v1_teacher_qualifications_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QualificationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/QualificationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/QualificationRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Qualification'
+          description: ''
+  /api/v1/teacher/qualifications/{id}/:
+    get:
+      operationId: v1_teacher_qualifications_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) teacher qualification.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Qualification'
+          description: ''
+    put:
+      operationId: v1_teacher_qualifications_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) teacher qualification.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QualificationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/QualificationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/QualificationRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Qualification'
+          description: ''
+    patch:
+      operationId: v1_teacher_qualifications_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) teacher qualification.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedQualificationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedQualificationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedQualificationRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Qualification'
+          description: ''
+    delete:
+      operationId: v1_teacher_qualifications_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) teacher qualification.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/teacher/verification-documents/:
+    get:
+      operationId: v1_teacher_verification_documents_list
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/VerificationDocument'
+          description: ''
+    post:
+      operationId: v1_teacher_verification_documents_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VerificationDocumentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VerificationDocumentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerificationDocument'
+          description: ''
+  /api/v1/teachers/:
+    get:
+      operationId: v1_teachers_list
+      description: 'Recherche publique : profils publiés uniquement, vérifiés en premier.'
+      parameters:
+      - in: query
+        name: city
+        schema:
+          type: integer
+      - in: query
+        name: commune
+        schema:
+          type: integer
+      - in: query
+        name: country
+        schema:
+          type: string
+      - in: query
+        name: language
+        schema:
+          type: string
+      - in: query
+        name: lat
+        schema:
+          type: number
+          format: double
+      - in: query
+        name: level
+        schema:
+          type: integer
+      - in: query
+        name: lng
+        schema:
+          type: number
+          format: double
+      - in: query
+        name: max_rate
+        schema:
+          type: integer
+      - in: query
+        name: min_experience
+        schema:
+          type: integer
+      - in: query
+        name: min_rating
+        schema:
+          type: number
+      - in: query
+        name: mode
+        schema:
+          type: string
+          enum:
+          - home
+          - online
+        description: |-
+          * `home` - home
+          * `online` - online
+      - in: query
+        name: ordering
+        schema:
+          type: string
+          enum:
+          - -price
+          - distance
+          - experience
+          - price
+          - rating
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: radius_km
+        schema:
+          type: number
+          format: double
+      - in: query
+        name: subject
+        schema:
+          type: integer
+      - in: query
+        name: verified
+        schema:
+          type: boolean
+      - in: query
+        name: weekday
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTeacherPublicList'
+          description: ''
+  /api/v1/teachers/{id}/:
+    get:
+      operationId: v1_teachers_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeacherDetail'
+          description: ''
+  /api/v1/teachers/{id}/reviews/:
+    get:
+      operationId: v1_teachers_reviews_list
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPublicReviewList'
+          description: ''
+  /api/v1/verification-documents/{id}/download/:
+    get:
+      operationId: v1_verification_documents_download_retrieve
+      description: 'Téléchargement d''un justificatif : réservé à son propriétaire
+        et aux agents de vérification.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
+components:
+  schemas:
+    AddRoleRequest:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+      required:
+      - role
+    AdminPayout:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        teacher_name:
+          type: string
+        amount:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        currency:
+          type: string
+          maxLength: 3
+        operator:
+          $ref: '#/components/schemas/OperatorEnum'
+        phone:
+          type: string
+          maxLength: 16
+        status:
+          $ref: '#/components/schemas/PayoutStatusEnum'
+        note:
+          type: string
+        processed_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - created_at
+      - id
+      - operator
+      - phone
+      - teacher_name
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        action:
+          type: string
+          maxLength: 80
+        actor_name:
+          type: string
+        target_type:
+          type: string
+          maxLength: 80
+        target_id:
+          type: string
+          maxLength: 64
+        metadata: {}
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - created_at
+      - id
+    Availability:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        weekday:
+          type: integer
+          maximum: 6
+          minimum: 0
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+      required:
+      - end_time
+      - id
+      - start_time
+      - weekday
+    AvailabilityRequest:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          maximum: 6
+          minimum: 0
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+      required:
+      - end_time
+      - start_time
+      - weekday
+    Booking:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        mode:
+          $ref: '#/components/schemas/ModeEnum'
+        status:
+          $ref: '#/components/schemas/BookingStatusEnum'
+        status_label:
+          type: string
+          readOnly: true
+        status_reason:
+          type: string
+        hourly_rate:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        total_amount:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        currency:
+          type: string
+          maxLength: 3
+        note:
+          type: string
+        subject:
+          type: integer
+        subject_name:
+          type: string
+          readOnly: true
+        student:
+          type: string
+          format: uuid
+        student_name:
+          type: string
+          readOnly: true
+        student_level:
+          type: string
+          readOnly: true
+        teacher_id:
+          type: string
+          format: uuid
+          readOnly: true
+        teacher_name:
+          type: string
+          readOnly: true
+        parent_name:
+          type: string
+          readOnly: true
+        home_address:
+          type: string
+          nullable: true
+          readOnly: true
+        my_role:
+          type: string
+          readOnly: true
+        payment_status:
+          type: string
+          nullable: true
+          readOnly: true
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Session'
+          readOnly: true
+        review:
+          allOf:
+          - $ref: '#/components/schemas/Review'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - home_address
+      - hourly_rate
+      - id
+      - my_role
+      - parent_name
+      - payment_status
+      - review
+      - sessions
+      - status_label
+      - student
+      - student_level
+      - student_name
+      - subject
+      - subject_name
+      - teacher_id
+      - teacher_name
+      - total_amount
+    BookingCreateRequest:
+      type: object
+      properties:
+        teacher:
+          type: string
+          format: uuid
+        student:
+          type: string
+          format: uuid
+        subject:
+          type: integer
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        mode:
+          $ref: '#/components/schemas/ModeEnum'
+        note:
+          type: string
+          default: ''
+          maxLength: 2000
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/SlotRequest'
+      required:
+      - kind
+      - mode
+      - sessions
+      - student
+      - subject
+      - teacher
+    BookingStatusEnum:
+      enum:
+      - pending
+      - accepted
+      - confirmed
+      - completed
+      - declined
+      - cancelled
+      type: string
+      description: |-
+        * `pending` - En attente de l'enseignant
+        * `accepted` - Acceptée — en attente de paiement
+        * `confirmed` - Confirmée (payée)
+        * `completed` - Terminée
+        * `declined` - Refusée
+        * `cancelled` - Annulée
+    City:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        country:
+          type: string
+      required:
+      - country
+      - id
+      - name
+    Commune:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        city:
+          type: integer
+        city_name:
+          type: string
+          readOnly: true
+        latitude:
+          type: number
+          format: double
+          nullable: true
+        longitude:
+          type: number
+          format: double
+          nullable: true
+      required:
+      - city
+      - city_name
+      - id
+      - name
+    Country:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 2
+        name:
+          type: string
+          maxLength: 80
+        currency:
+          type: string
+          maxLength: 3
+        phone_prefix:
+          type: string
+          maxLength: 6
+      required:
+      - code
+      - name
+      - phone_prefix
+    CycleEnum:
+      enum:
+      - preschool
+      - primary
+      - middle
+      - high
+      - technical
+      - higher
+      type: string
+      description: |-
+        * `preschool` - Préscolaire
+        * `primary` - Primaire
+        * `middle` - Collège
+        * `high` - Lycée
+        * `technical` - Enseignement technique
+        * `higher` - Enseignement supérieur
+    DecisionDecisionEnum:
+      enum:
+      - approve
+      - reject
+      type: string
+      description: |-
+        * `approve` - approve
+        * `reject` - reject
+    DecisionRequest:
+      type: object
+      properties:
+        decision:
+          $ref: '#/components/schemas/DecisionDecisionEnum'
+        note:
+          type: string
+          default: ''
+          maxLength: 1000
+      required:
+      - decision
+    DocumentStatusEnum:
+      enum:
+      - pending
+      - approved
+      - rejected
+      type: string
+      description: |-
+        * `pending` - En attente
+        * `approved` - Validé
+        * `rejected` - Refusé
+    DocumentTypeEnum:
+      enum:
+      - identity
+      - diploma
+      - criminal_record
+      - other
+      type: string
+      description: |-
+        * `identity` - Pièce d'identité
+        * `diploma` - Diplôme
+        * `criminal_record` - Casier judiciaire
+        * `other` - Autre
+    EndSessionRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          pattern: ^\d{6}$
+      required:
+      - code
+    KindEnum:
+      enum:
+      - trial
+      - single
+      - package
+      type: string
+      description: |-
+        * `trial` - Cours d'essai
+        * `single` - Cours ponctuel
+        * `package` - Plusieurs séances
+    Level:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        cycle:
+          $ref: '#/components/schemas/CycleEnum'
+        cycle_label:
+          type: string
+          readOnly: true
+        order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        exam:
+          type: string
+          maxLength: 40
+        system:
+          type: integer
+      required:
+      - cycle
+      - cycle_label
+      - id
+      - name
+      - order
+      - system
+    MethodEnum:
+      enum:
+      - wave
+      - orange_money
+      - mtn_momo
+      - moov_money
+      - card
+      type: string
+      description: |-
+        * `wave` - Wave
+        * `orange_money` - Orange Money
+        * `mtn_momo` - MTN Mobile Money
+        * `moov_money` - Moov Money
+        * `card` - Carte Visa / Mastercard
+    ModeEnum:
+      enum:
+      - home
+      - online
+      type: string
+      description: |-
+        * `home` - À domicile
+        * `online` - En ligne
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          type: string
+          maxLength: 60
+        title:
+          type: string
+          maxLength: 160
+        body:
+          type: string
+        data: {}
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - kind
+      - title
+    NotificationRequest:
+      type: object
+      properties:
+        kind:
+          type: string
+          minLength: 1
+          maxLength: 60
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        body:
+          type: string
+        data: {}
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - kind
+      - title
+    OTPRequestRequest:
+      type: object
+      properties:
+        identifier:
+          type: string
+          minLength: 1
+          maxLength: 254
+      required:
+      - identifier
+    OTPVerifyRequest:
+      type: object
+      properties:
+        identifier:
+          type: string
+          minLength: 1
+          maxLength: 254
+        code:
+          type: string
+          minLength: 1
+          pattern: ^\d{6}$
+        accept_terms:
+          type: boolean
+          default: false
+      required:
+      - code
+      - identifier
+    OperatorEnum:
+      enum:
+      - wave
+      - orange_money
+      - mtn_momo
+      - moov_money
+      type: string
+      description: |-
+        * `wave` - Wave
+        * `orange_money` - Orange Money
+        * `mtn_momo` - MTN Mobile Money
+        * `moov_money` - Moov Money
+    PaginatedAdminPayoutList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminPayout'
+    PaginatedAuditLogList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLog'
+    PaginatedBookingList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Booking'
+    PaginatedNotificationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+    PaginatedPaymentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+    PaginatedPayoutList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payout'
+    PaginatedPublicReviewList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicReview'
+    PaginatedSessionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Session'
+    PaginatedTeacherPublicList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeacherPublic'
+    PaginatedUserList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+    PaginatedVerificationCaseList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/VerificationCase'
+    ParentProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        commune:
+          type: integer
+          nullable: true
+        address:
+          type: string
+          maxLength: 255
+      required:
+      - id
+    ParentProfileRequest:
+      type: object
+      properties:
+        commune:
+          type: integer
+          nullable: true
+        address:
+          type: string
+          maxLength: 255
+    PatchedAvailabilityRequest:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          maximum: 6
+          minimum: 0
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+    PatchedParentProfileRequest:
+      type: object
+      properties:
+        commune:
+          type: integer
+          nullable: true
+        address:
+          type: string
+          maxLength: 255
+    PatchedQualificationRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 140
+        institution:
+          type: string
+          maxLength: 140
+        year:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+    PatchedStudentRequest:
+      type: object
+      properties:
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        last_name:
+          type: string
+          maxLength: 60
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+        level:
+          type: integer
+          nullable: true
+        school_name:
+          type: string
+          maxLength: 120
+        objectives:
+          type: string
+        weak_subjects:
+          type: array
+          items:
+            type: integer
+        parental_consent:
+          type: boolean
+          writeOnly: true
+    PatchedTeacherOwnRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        photo:
+          type: string
+          format: binary
+          nullable: true
+        headline:
+          type: string
+          maxLength: 140
+        bio:
+          type: string
+        teaching_methods:
+          type: string
+        years_experience:
+          type: integer
+          maximum: 60
+          minimum: 0
+        hourly_rate:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Tarif horaire dans la devise du pays (XOF)
+        teaches_at_home:
+          type: boolean
+        teaches_online:
+          type: boolean
+        languages:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+          maxItems: 10
+        subjects:
+          type: array
+          items:
+            type: integer
+        levels:
+          type: array
+          items:
+            type: integer
+        commune:
+          type: integer
+          nullable: true
+        service_communes:
+          type: array
+          items:
+            type: integer
+    PatchedUserRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          maxLength: 120
+        country:
+          type: string
+          minLength: 1
+          nullable: true
+        city:
+          type: integer
+          nullable: true
+        commune:
+          type: integer
+          nullable: true
+    Payment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        booking:
+          type: string
+          format: uuid
+        subject:
+          type: string
+          readOnly: true
+        amount:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        currency:
+          type: string
+          maxLength: 3
+        method:
+          $ref: '#/components/schemas/MethodEnum'
+        method_label:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PaymentStatusEnum'
+          default: pending
+        checkout_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        is_test:
+          type: boolean
+          description: Paiement simulé (sandbox) — jamais en production
+        paid_at:
+          type: string
+          format: date-time
+          nullable: true
+        invoice_number:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - booking
+      - created_at
+      - id
+      - invoice_number
+      - method
+      - method_label
+      - subject
+    PaymentCreateRequest:
+      type: object
+      properties:
+        booking:
+          type: string
+          format: uuid
+        method:
+          $ref: '#/components/schemas/MethodEnum'
+      required:
+      - booking
+      - method
+    PaymentStatusEnum:
+      enum:
+      - pending
+      - succeeded
+      - failed
+      - refunded
+      type: string
+      description: |-
+        * `pending` - En attente
+        * `succeeded` - Réussi
+        * `failed` - Échoué
+        * `refunded` - Remboursé
+    Payout:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        amount:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        currency:
+          type: string
+          readOnly: true
+        operator:
+          $ref: '#/components/schemas/OperatorEnum'
+        phone:
+          type: string
+          maxLength: 16
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PayoutStatusEnum'
+          readOnly: true
+        note:
+          type: string
+          readOnly: true
+        processed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - created_at
+      - currency
+      - id
+      - note
+      - operator
+      - phone
+      - processed_at
+      - status
+    PayoutDecisionDecisionEnum:
+      enum:
+      - paid
+      - rejected
+      type: string
+      description: |-
+        * `paid` - paid
+        * `rejected` - rejected
+    PayoutDecisionRequest:
+      type: object
+      properties:
+        decision:
+          $ref: '#/components/schemas/PayoutDecisionDecisionEnum'
+        note:
+          type: string
+          default: ''
+          maxLength: 1000
+      required:
+      - decision
+    PayoutRequest:
+      type: object
+      properties:
+        amount:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        operator:
+          $ref: '#/components/schemas/OperatorEnum'
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 16
+      required:
+      - amount
+      - operator
+      - phone
+    PayoutStatusEnum:
+      enum:
+      - requested
+      - paid
+      - rejected
+      type: string
+      description: |-
+        * `requested` - Demandé
+        * `paid` - Versé
+        * `rejected` - Refusé
+    PublicReview:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        overall:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+        comment:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - overall
+    Qualification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 140
+        institution:
+          type: string
+          maxLength: 140
+        year:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+      required:
+      - id
+      - title
+    QualificationRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 140
+        institution:
+          type: string
+          maxLength: 140
+        year:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+      required:
+      - title
+    ReasonRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          default: ''
+          maxLength: 1000
+    Report:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        chapters_covered:
+          type: string
+          maxLength: 255
+        summary:
+          type: string
+        homework:
+          type: string
+        student_engagement:
+          type: integer
+          maximum: 5
+          minimum: 1
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - chapters_covered
+      - created_at
+      - id
+      - student_engagement
+      - summary
+    ReportRequest:
+      type: object
+      properties:
+        chapters_covered:
+          type: string
+          minLength: 1
+          maxLength: 255
+        summary:
+          type: string
+          minLength: 1
+        homework:
+          type: string
+        student_engagement:
+          type: integer
+          maximum: 5
+          minimum: 1
+      required:
+      - chapters_covered
+      - student_engagement
+      - summary
+    Review:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        punctuality:
+          type: integer
+          maximum: 5
+          minimum: 1
+        pedagogy:
+          type: integer
+          maximum: 5
+          minimum: 1
+        communication:
+          type: integer
+          maximum: 5
+          minimum: 1
+        professionalism:
+          type: integer
+          maximum: 5
+          minimum: 1
+        overall:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+          readOnly: true
+        comment:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - communication
+      - created_at
+      - id
+      - overall
+      - pedagogy
+      - professionalism
+      - punctuality
+    ReviewRequest:
+      type: object
+      properties:
+        punctuality:
+          type: integer
+          maximum: 5
+          minimum: 1
+        pedagogy:
+          type: integer
+          maximum: 5
+          minimum: 1
+        communication:
+          type: integer
+          maximum: 5
+          minimum: 1
+        professionalism:
+          type: integer
+          maximum: 5
+          minimum: 1
+        comment:
+          type: string
+      required:
+      - communication
+      - pedagogy
+      - professionalism
+      - punctuality
+    RoleEnum:
+      enum:
+      - parent
+      - teacher
+      type: string
+      description: |-
+        * `parent` - parent
+        * `teacher` - teacher
+    Session:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        booking:
+          type: string
+          format: uuid
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        duration_minutes:
+          type: integer
+          readOnly: true
+        price:
+          type: integer
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/SessionStatusEnum'
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        ended_at:
+          type: string
+          format: date-time
+          nullable: true
+        confirmation_code:
+          type: string
+          nullable: true
+          readOnly: true
+        report:
+          allOf:
+          - $ref: '#/components/schemas/Report'
+          readOnly: true
+        booking_summary:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+      required:
+      - booking
+      - booking_summary
+      - confirmation_code
+      - duration_minutes
+      - ends_at
+      - id
+      - price
+      - report
+      - starts_at
+    SessionStatusEnum:
+      enum:
+      - scheduled
+      - in_progress
+      - completed
+      - cancelled
+      type: string
+      description: |-
+        * `scheduled` - Planifiée
+        * `in_progress` - En cours
+        * `completed` - Réalisée
+        * `cancelled` - Annulée
+    SlotRequest:
+      type: object
+      properties:
+        starts_at:
+          type: string
+          format: date-time
+        duration_minutes:
+          type: integer
+          maximum: 240
+          minimum: 30
+      required:
+      - duration_minutes
+      - starts_at
+    Student:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        first_name:
+          type: string
+          maxLength: 60
+        last_name:
+          type: string
+          maxLength: 60
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+        level:
+          type: integer
+          nullable: true
+        level_name:
+          type: string
+          readOnly: true
+        school_name:
+          type: string
+          maxLength: 120
+        objectives:
+          type: string
+        weak_subjects:
+          type: array
+          items:
+            type: integer
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - first_name
+      - id
+      - level_name
+    StudentRequest:
+      type: object
+      properties:
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        last_name:
+          type: string
+          maxLength: 60
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+        level:
+          type: integer
+          nullable: true
+        school_name:
+          type: string
+          maxLength: 120
+        objectives:
+          type: string
+        weak_subjects:
+          type: array
+          items:
+            type: integer
+        parental_consent:
+          type: boolean
+          writeOnly: true
+      required:
+      - first_name
+    Subject:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 80
+        slug:
+          type: string
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+      required:
+      - id
+      - name
+      - slug
+    TeacherDetail:
+      type: object
+      description: 'Vue publique : ni coordonnées, ni contact direct, ni justificatifs.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+        photo:
+          type: string
+          format: uri
+          nullable: true
+        headline:
+          type: string
+          maxLength: 140
+        years_experience:
+          type: integer
+          maximum: 60
+          minimum: 0
+        hourly_rate:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Tarif horaire dans la devise du pays (XOF)
+        currency:
+          type: string
+          maxLength: 3
+        teaches_at_home:
+          type: boolean
+        teaches_online:
+          type: boolean
+        languages: {}
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/_Named'
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/_Named'
+        commune_name:
+          type: string
+        city_name:
+          type: string
+        area:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+        is_verified:
+          type: boolean
+        rating_avg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+        rating_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        distance_km:
+          type: number
+          format: double
+          nullable: true
+          readOnly: true
+        bio:
+          type: string
+        teaching_methods:
+          type: string
+        qualifications:
+          type: array
+          items:
+            $ref: '#/components/schemas/Qualification'
+        availabilities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Availability'
+        service_communes:
+          type: array
+          items:
+            $ref: '#/components/schemas/_Named'
+      required:
+      - area
+      - availabilities
+      - distance_km
+      - full_name
+      - id
+      - is_verified
+      - levels
+      - qualifications
+      - service_communes
+      - subjects
+    TeacherOwn:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+          maxLength: 120
+        photo:
+          type: string
+          format: uri
+          nullable: true
+        headline:
+          type: string
+          maxLength: 140
+        bio:
+          type: string
+        teaching_methods:
+          type: string
+        years_experience:
+          type: integer
+          maximum: 60
+          minimum: 0
+        hourly_rate:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Tarif horaire dans la devise du pays (XOF)
+        currency:
+          type: string
+          readOnly: true
+        teaches_at_home:
+          type: boolean
+        teaches_online:
+          type: boolean
+        languages:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+          maxItems: 10
+        subjects:
+          type: array
+          items:
+            type: integer
+        levels:
+          type: array
+          items:
+            type: integer
+        commune:
+          type: integer
+          nullable: true
+        service_communes:
+          type: array
+          items:
+            type: integer
+        verification_status:
+          allOf:
+          - $ref: '#/components/schemas/VerificationStatusEnum'
+          readOnly: true
+        is_published:
+          type: boolean
+          readOnly: true
+        rating_avg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+          readOnly: true
+        rating_count:
+          type: integer
+          readOnly: true
+        missing_for_publication:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - currency
+      - full_name
+      - id
+      - is_published
+      - levels
+      - missing_for_publication
+      - rating_avg
+      - rating_count
+      - subjects
+      - verification_status
+    TeacherOwnRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        photo:
+          type: string
+          format: binary
+          nullable: true
+        headline:
+          type: string
+          maxLength: 140
+        bio:
+          type: string
+        teaching_methods:
+          type: string
+        years_experience:
+          type: integer
+          maximum: 60
+          minimum: 0
+        hourly_rate:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Tarif horaire dans la devise du pays (XOF)
+        teaches_at_home:
+          type: boolean
+        teaches_online:
+          type: boolean
+        languages:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+          maxItems: 10
+        subjects:
+          type: array
+          items:
+            type: integer
+        levels:
+          type: array
+          items:
+            type: integer
+        commune:
+          type: integer
+          nullable: true
+        service_communes:
+          type: array
+          items:
+            type: integer
+      required:
+      - full_name
+      - levels
+      - subjects
+    TeacherPublic:
+      type: object
+      description: 'Vue publique : ni coordonnées, ni contact direct, ni justificatifs.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+        photo:
+          type: string
+          format: uri
+          nullable: true
+        headline:
+          type: string
+          maxLength: 140
+        years_experience:
+          type: integer
+          maximum: 60
+          minimum: 0
+        hourly_rate:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Tarif horaire dans la devise du pays (XOF)
+        currency:
+          type: string
+          maxLength: 3
+        teaches_at_home:
+          type: boolean
+        teaches_online:
+          type: boolean
+        languages: {}
+        subjects:
+          type: array
+          items:
+            $ref: '#/components/schemas/_Named'
+        levels:
+          type: array
+          items:
+            $ref: '#/components/schemas/_Named'
+        commune_name:
+          type: string
+        city_name:
+          type: string
+        area:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
+        is_verified:
+          type: boolean
+        rating_avg:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,2})?$
+        rating_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        distance_km:
+          type: number
+          format: double
+          nullable: true
+          readOnly: true
+      required:
+      - area
+      - distance_km
+      - full_name
+      - id
+      - is_verified
+      - levels
+      - subjects
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+          nullable: true
+        phone:
+          type: string
+          readOnly: true
+          nullable: true
+        full_name:
+          type: string
+          maxLength: 120
+        country:
+          type: string
+          nullable: true
+        city:
+          type: integer
+          nullable: true
+        commune:
+          type: integer
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/UserStatusEnum'
+          readOnly: true
+        roles:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - email
+      - id
+      - phone
+      - roles
+      - status
+    UserRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          maxLength: 120
+        country:
+          type: string
+          minLength: 1
+          nullable: true
+        city:
+          type: integer
+          nullable: true
+        commune:
+          type: integer
+          nullable: true
+    UserStatusEnum:
+      enum:
+      - active
+      - suspended
+      - deactivated
+      type: string
+      description: |-
+        * `active` - Actif
+        * `suspended` - Suspendu
+        * `deactivated` - Désactivé
+    UserStatusRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/UserStatusStatusEnum'
+        reason:
+          type: string
+          default: ''
+          maxLength: 1000
+      required:
+      - status
+    UserStatusStatusEnum:
+      enum:
+      - active
+      - suspended
+      type: string
+      description: |-
+        * `active` - active
+        * `suspended` - suspended
+    VerificationCase:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        headline:
+          type: string
+          maxLength: 140
+        years_experience:
+          type: integer
+          maximum: 60
+          minimum: 0
+        verification_status:
+          $ref: '#/components/schemas/VerificationStatusEnum'
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/VerificationDocument'
+        qualifications:
+          type: array
+          items:
+            $ref: '#/components/schemas/Qualification'
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - documents
+      - email
+      - full_name
+      - id
+      - phone
+      - qualifications
+      - updated_at
+    VerificationDocument:
+      type: object
+      description: 'Le fichier n''a pas d''URL publique : `download_url` exige un
+        jeton (propriétaire ou agent).'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        document_type:
+          $ref: '#/components/schemas/DocumentTypeEnum'
+        download_url:
+          type: string
+          readOnly: true
+        filename:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/DocumentStatusEnum'
+          readOnly: true
+        review_note:
+          type: string
+          readOnly: true
+        reviewed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - document_type
+      - download_url
+      - filename
+      - id
+      - review_note
+      - reviewed_at
+      - status
+    VerificationDocumentRequest:
+      type: object
+      description: 'Le fichier n''a pas d''URL publique : `download_url` exige un
+        jeton (propriétaire ou agent).'
+      properties:
+        document_type:
+          $ref: '#/components/schemas/DocumentTypeEnum'
+        file:
+          type: string
+          format: binary
+          writeOnly: true
+      required:
+      - document_type
+      - file
+    VerificationStatusEnum:
+      enum:
+      - unverified
+      - pending
+      - verified
+      - rejected
+      type: string
+      description: |-
+        * `unverified` - Non vérifié
+        * `pending` - En cours de vérification
+        * `verified` - Vérifié
+        * `rejected` - Refusé
+    _Named:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+      required:
+      - id
+      - name
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
