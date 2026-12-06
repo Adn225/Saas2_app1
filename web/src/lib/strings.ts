@@ -1,0 +1,116 @@
+// Libellés partagés en français, regroupés ici pour faciliter une future internationalisation.
+// Les textes propres à une page restent dans la page ; ce fichier porte tout ce qui est réutilisé
+// (statuts, navigation, actions, erreurs).
+
+export const t = {
+  brand: "EduLink Africa",
+  actions: {
+    retry: "Réessayer",
+    cancel: "Annuler",
+    save: "Enregistrer",
+    delete: "Supprimer",
+    edit: "Modifier",
+    close: "Fermer",
+    back: "Retour",
+    previous: "Précédent",
+    next: "Suivant",
+    confirm: "Confirmer",
+    logout: "Se déconnecter",
+    login: "Se connecter",
+  },
+  errors: {
+    network: "Connexion impossible. Vérifiez votre accès à Internet puis réessayez.",
+    unauthorized: "Veuillez vous connecter pour continuer.",
+    sessionExpired: "Votre session a expiré. Veuillez vous reconnecter.",
+    forbidden: "Vous n'avez pas accès à cette fonctionnalité.",
+    notFound: "Élément introuvable.",
+    tooLarge: "Fichier trop volumineux.",
+    throttled: "Trop de tentatives. Patientez quelques instants avant de réessayer.",
+    unavailable: "Service momentanément indisponible. Réessayez plus tard.",
+    server: "Une erreur est survenue de notre côté. Réessayez dans un instant.",
+    generic: "La demande n'a pas pu être traitée.",
+    validation: "Certains champs sont à corriger.",
+    required: "Ce champ est obligatoire.",
+  },
+  states: {
+    loading: "Chargement…",
+    saved: "Modifications enregistrées.",
+  },
+  spaces: {
+    parent: "Espace parent",
+    teacher: "Espace enseignant",
+    admin: "Administration",
+  },
+  bookingStatus: {
+    pending: "En attente de l'enseignant",
+    accepted: "À régler",
+    confirmed: "Confirmée",
+    completed: "Terminée",
+    declined: "Refusée",
+    cancelled: "Annulée",
+  },
+  sessionStatus: {
+    scheduled: "Planifiée",
+    in_progress: "En cours",
+    completed: "Réalisée",
+    cancelled: "Annulée",
+  },
+  paymentStatus: {
+    pending: "En attente",
+    succeeded: "Réussi",
+    failed: "Échoué",
+    refunded: "Remboursé",
+  },
+  payoutStatus: {
+    requested: "Demandé",
+    paid: "Versé",
+    rejected: "Refusé",
+  },
+  verificationStatus: {
+    unverified: "Non vérifié",
+    pending: "Vérification en cours",
+    verified: "Profil vérifié",
+    rejected: "Vérification refusée",
+  },
+  documentStatus: {
+    pending: "En attente",
+    approved: "Validé",
+    rejected: "Refusé",
+  },
+  documentType: {
+    identity: "Pièce d'identité",
+    diploma: "Diplôme",
+    criminal_record: "Casier judiciaire",
+    other: "Autre document",
+  },
+  bookingKind: {
+    trial: "Cours d'essai",
+    single: "Cours ponctuel",
+    package: "Plusieurs séances",
+  },
+  bookingMode: {
+    home: "À domicile",
+    online: "En ligne",
+  },
+  paymentMethod: {
+    wave: "Wave",
+    orange_money: "Orange Money",
+    mtn_momo: "MTN Mobile Money",
+    moov_money: "Moov Money",
+    card: "Carte Visa / Mastercard",
+  },
+  roles: {
+    parent: "Parent",
+    teacher: "Enseignant",
+    student: "Élève",
+    school_admin: "École",
+    ops_admin: "Opérations",
+    super_admin: "Super-admin",
+  },
+  userStatus: {
+    active: "Actif",
+    suspended: "Suspendu",
+    deactivated: "Désactivé",
+  },
+  weekdays: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
+} as const;
