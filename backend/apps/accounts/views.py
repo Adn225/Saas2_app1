@@ -54,10 +54,12 @@ class OTPVerifyView(APIView):
         s = OTPVerifySerializer(data=request.data)
         s.is_valid(raise_exception=True)
         identifier = s.validated_data["identifier"]
-        if not OTPCode.verify(identifier, s.validated_data["code"]):
-            return Response({"detail": "Code invalide ou expiré."}, status=status.HTTP_400_BAD_REQUEST)
         lookup = {s.identifier_kind: identifier}
         user = User.objects.filter(**lookup).first()
+        # Nouveau compte sans acceptation des conditions : le code valide n'est pas consommé, il reste réutilisable.
+        needs_terms = user is None and not s.validated_data["accept_terms"]
+        if not OTPCode.verify(identifier, s.validated_data["code"], consume=not needs_terms):
+            return Response({"detail": "Code invalide ou expiré."}, status=status.HTTP_400_BAD_REQUEST)
         created = False
         if user is None:
             if not s.validated_data["accept_terms"]:

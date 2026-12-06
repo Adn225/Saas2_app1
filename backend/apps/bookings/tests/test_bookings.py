@@ -104,6 +104,7 @@ def test_bookings_are_isolated_between_users(ref, teacher, family):
         assert c.post(f"{B}{b['id']}/accept/").status_code == 404
         assert c.post(f"{B}{b['id']}/cancel/").status_code == 404
         assert c.get(f"/api/v1/sessions/{b['sessions'][0]['id']}/").status_code == 404
+    assert client_for(parent.user).delete(f"/api/v1/parent/children/{child.id}/").status_code == 400
     # impossible de réserver pour l'enfant d'un autre parent
     r = client_for(other_parent.user).post(B, booking_payload(teacher, child, ref), format="json")
     assert r.status_code == 400 and "student" in r.data

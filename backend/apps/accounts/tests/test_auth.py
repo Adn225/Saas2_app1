@@ -12,9 +12,7 @@ def test_signup_requires_terms_then_creates_account(anon):
     code = anon.post(REQ, {"identifier": " New@Example.com "}).data["debug_code"]
     r = anon.post(VERIFY, {"identifier": "new@example.com", "code": code})
     assert r.status_code == 400 and r.data["code"] == "terms_required"
-    # le code a été consommé : il faut en redemander un (après le délai anti-spam)
-    OTPCode.objects.update(created_at=timezone.now() - timedelta(minutes=2))
-    code = anon.post(REQ, {"identifier": "new@example.com"}).data["debug_code"]
+    # le même code reste utilisable une fois les conditions acceptées
     r = anon.post(VERIFY, {"identifier": "new@example.com", "code": code, "accept_terms": True})
     assert r.status_code == 200 and r.data["created"] and r.data["access"]
     user = User.objects.get(email="new@example.com")

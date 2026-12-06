@@ -129,7 +129,7 @@ class OTPCode(BaseModel):
         return code
 
     @classmethod
-    def verify(cls, identifier, code):
+    def verify(cls, identifier, code, consume=True):
         otp = cls.objects.filter(identifier=identifier, consumed_at__isnull=True).order_by("-created_at").first()
         if not otp or otp.expires_at < timezone.now() or otp.attempts >= settings.OTP_MAX_ATTEMPTS:
             return False
@@ -137,8 +137,9 @@ class OTPCode(BaseModel):
             otp.attempts += 1
             otp.save(update_fields=["attempts"])
             return False
-        otp.consumed_at = timezone.now()
-        otp.save(update_fields=["consumed_at"])
+        if consume:
+            otp.consumed_at = timezone.now()
+            otp.save(update_fields=["consumed_at"])
         return True
 
 

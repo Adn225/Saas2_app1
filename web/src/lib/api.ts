@@ -192,6 +192,8 @@ interface RequestOptions {
 }
 
 function buildUrl(path: string, query?: Query): string {
+  // Chemin « /api/... » : route interne de l'application Next (même origine), pas l'API distante.
+  if (path.startsWith("/api/")) return path;
   const url = new URL(API_URL + path);
   if (query) {
     for (const [key, value] of Object.entries(query)) {

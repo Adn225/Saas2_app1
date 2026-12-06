@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /parent
+Disallow: /enseignant/
+Disallow: /admin

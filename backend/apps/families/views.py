@@ -1,3 +1,4 @@
+from django.db.models import ProtectedError
 from rest_framework import generics, serializers, viewsets
 
 from apps.accounts.models import Consent
@@ -59,3 +60,10 @@ class ChildViewSet(viewsets.ModelViewSet):
             user=self.request.user, kind=Consent.Kind.PARENTAL, version=TERMS_VERSION, student=child,
             ip_address=client_ip(self.request),
         )
+
+    def perform_destroy(self, instance):
+        try:
+            instance.delete()
+        except ProtectedError:
+            raise serializers.ValidationError(
+                "Cet enfant est lié à des réservations : son profil ne peut pas être supprimé.") from None
