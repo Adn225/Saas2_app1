@@ -2,6 +2,14 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [Non publié]
+
+### Ajouté
+- Messagerie parent ↔ enseignant : un fil par binôme ouvert par le parent, compteur de non-lus, notification
+  par salve, blocage des numéros de téléphone et e-mails tant qu'aucune réservation n'est payée.
+- Signalement confidentiel d'une conversation et file de traitement au back-office ; indicateur dédié.
+- `backend/scripts/gen_api_md.py` pour régénérer `docs/API.md`.
+
 ## [0.1.0] — 2026-12-06
 
 ### Ajouté
@@ -25,4 +33,4 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Le cours d'essai est facturé au tarif normal ; pas d'écran de traitement des remboursements au back-office ;
   `/sessions/` ne filtre pas par rôle ; diplômes et disponibilités s'ajoutent et se suppriment sans édition.
 - Aucun prestataire de paiement réel ni passerelle SMS réelle n'est branché.
-- Application mobile, messagerie, phases 2 à 5 : non commencées.
+- Application mobile, phases 2 à 5 : non commencées.

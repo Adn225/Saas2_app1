@@ -13,7 +13,8 @@
 - [ ] **Agrégateur de paiement réel** (prérequis : contrat + clés) — bloquant pour la mise en production
 - [ ] **Passerelle SMS réelle** pour l'OTP — bloquant
 - [ ] Application mobile Flutter (Android d'abord)
-- [ ] Messagerie parent ↔ enseignant modérée
+- [x] Messagerie parent ↔ enseignant modérée (texte, signalements)
+- [ ] Messagerie : pièces jointes, temps réel, messagerie parent ↔ établissement
 - [ ] Carte des résultats, abonnement mensuel, devis, recherche de remplaçant
 - [ ] Connexion Google / Apple, 2FA, gestion des appareils
 - [ ] Notifications push / SMS / e-mail, rappels de séance (Celery beat)

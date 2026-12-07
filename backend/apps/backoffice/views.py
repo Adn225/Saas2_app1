@@ -15,6 +15,7 @@ from apps.bookings.models import Booking, TeacherReview
 from apps.core.models import AuditLog
 from apps.core.permissions import IsOps, IsSuperAdmin
 from apps.core.services import audit, notify
+from apps.messaging.models import SafetyReport
 from apps.payments.models import Commission, Payment, Payout, Refund
 from apps.teachers.models import TeacherProfile, TeacherVerification
 from apps.teachers.serializers import QualificationSerializer, VerificationDocumentSerializer
@@ -47,6 +48,7 @@ class KPIView(APIView):
             "gmv_test": test_paid.aggregate(t=Sum("amount"))["t"] or 0,
             "payouts_pending": Payout.objects.filter(status="requested").count(),
             "refunds_pending": Refund.objects.filter(status="requested").count(),
+            "safety_reports_open": SafetyReport.objects.filter(status="open").count(),
             "parent_satisfaction": TeacherReview.objects.aggregate(a=Avg("overall"))["a"],
             "currency": "XOF",
         })
@@ -202,3 +204,66 @@ class AuditLogList(generics.ListAPIView):
     serializer_class = AuditLogSerializer
     filterset_fields = ["action", "target_type"]
     queryset = AuditLog.objects.select_related("actor")
+
+
+class SafetyReportSerializer(serializers.ModelSerializer):
+    reporter_name = serializers.CharField(source="reporter.__str__")
+    parent = serializers.SerializerMethodField()
+    teacher = serializers.SerializerMethodField()
+    reason_label = serializers.CharField(source="get_reason_display")
+    reported_message_id = serializers.UUIDField(source="message_id")
+    messages = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SafetyReport
+        fields = ["id", "reason", "reason_label", "details", "status", "reporter_name", "parent", "teacher",
+                  "reported_message_id", "messages", "resolution_note", "handled_at", "created_at"]
+
+    def _user(self, u):
+        return {"id": str(u.id), "name": u.full_name, "status": u.status}
+
+    def get_parent(self, obj) -> dict:
+        return self._user(obj.conversation.parent.user)
+
+    def get_teacher(self, obj) -> dict:
+        return self._user(obj.conversation.teacher.user)
+
+    def get_messages(self, obj) -> list:
+        # Les 50 derniers messages du fil signalé, pour instruire le dossier.
+        teacher_user = obj.conversation.teacher.user_id
+        recent = list(obj.conversation.messages.order_by("-created_at")[:50])[::-1]
+        return [{"id": str(m.id), "from": "teacher" if m.sender_id == teacher_user else "parent", "body": m.body,
+                 "created_at": m.created_at} for m in recent]
+
+
+class SafetyReportQueue(generics.ListAPIView):
+    """Les agents ne lisent une conversation privée que si elle a été signalée."""
+
+    permission_classes = [IsOps]
+    serializer_class = SafetyReportSerializer
+    filterset_fields = ["status", "reason"]
+    queryset = SafetyReport.objects.select_related(
+        "reporter", "conversation__parent__user", "conversation__teacher__user")
+
+
+class SafetyDecisionSerializer(serializers.Serializer):
+    decision = serializers.ChoiceField(choices=["resolved", "dismissed"])
+    note = serializers.CharField(max_length=2000)
+
+
+class SafetyReportDecision(APIView):
+    permission_classes = [IsOps]
+
+    @extend_schema(request=SafetyDecisionSerializer, responses=SafetyReportSerializer)
+    @transaction.atomic
+    def post(self, request, pk):
+        report = generics.get_object_or_404(SafetyReport.objects.select_for_update(), pk=pk)
+        if report.status != SafetyReport.Status.OPEN:
+            raise ValidationError("Ce signalement a déjà été traité.")
+        s = SafetyDecisionSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        report.status, report.resolution_note = s.validated_data["decision"], s.validated_data["note"]
+        report.handled_by, report.handled_at = request.user, timezone.now()
+        report.save()
+        audit("safety.report_" + report.status, actor=request.user, target=report, request=request)
+        return Response(SafetyReportSerializer(report).data)

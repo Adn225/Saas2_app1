@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "apps.teachers",
     "apps.bookings",
     "apps.payments",
+    "apps.messaging",
     "apps.backoffice",
 ]
 
@@ -134,6 +135,7 @@ REST_FRAMEWORK = {
         "anon": env("THROTTLE_ANON", "120/min"),
         "user": env("THROTTLE_USER", "600/min"),
         "otp": env("THROTTLE_OTP", "10/hour"),
+        "messages": env("THROTTLE_MESSAGES", "60/min"),
     },
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
 }

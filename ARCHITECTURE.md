@@ -33,7 +33,8 @@ backend/
     teachers/        TeacherProfile, Qualification, Verification, Availability, recherche
     bookings/        Booking, TeachingSession, SessionReport, TeacherReview
     payments/        Payment, Commission, Invoice, Refund, Payout, WebhookEvent, providers
-    backoffice/      KPI, vérifications, utilisateurs, retraits, audit (API d'administration)
+    messaging/       Conversation, Message, SafetyReport (messagerie modérée, signalements)
+    backoffice/      KPI, vérifications, utilisateurs, retraits, signalements, audit (API d'administration)
   conftest.py        fabriques de test
 web/                 Next.js (App Router) — voir web/README.md
 docs/                SPECIFICATION.md, API.md, openapi.yaml, DESIGN_SYSTEM.md
@@ -75,6 +76,10 @@ erDiagram
   Payment ||--o| Invoice : "donne lieu à"
   Payment ||--o{ Refund : "peut être remboursé"
   TeacherProfile ||--o{ Payout : demande
+  ParentProfile ||--o{ Conversation : ouvre
+  TeacherProfile ||--o{ Conversation : participe
+  Conversation ||--o{ Message : contient
+  Conversation ||--o{ SafetyReport : "peut être signalée"
   User ||--o{ Notification : reçoit
   User ||--o{ AuditLog : "agit dans"
 ```
@@ -83,6 +88,7 @@ Règles d'intégrité portées par la base (et non par le seul code) :
 
 - `User` : e-mail **ou** téléphone obligatoire (CHECK), chacun unique.
 - `Payment` : un seul paiement `succeeded` par réservation (index unique partiel) ; `(payer, idempotency_key)` unique ; `(provider, provider_reference)` unique.
+- `Conversation` : un seul fil par couple `(parent, teacher)`.
 - `WebhookEvent` : `(provider, event_id)` unique → traitement idempotent des notifications.
 - `TeachingSession` : fin > début ; `TeacherAvailability` : fin > début, jour 0-6.
 - Clés étrangères financières en `PROTECT` : on ne supprime pas une réservation payée.
@@ -90,8 +96,7 @@ Règles d'intégrité portées par la base (et non par le seul code) :
 
 Entités du cahier des charges non encore créées (phases 2-4) : School, SchoolMembership, AcademicYear, Classroom,
 Curriculum, Chapter, Lesson, LearningResource, Exercise, Question, Answer, Quiz, Assessment, StudentAttempt,
-StudentProgress, LearningRecommendation, Conversation, Message, Subscription, SubscriptionPlan, SupportTicket,
-SafetyReport, AIUsage.
+StudentProgress, LearningRecommendation, Subscription, SubscriptionPlan, SupportTicket, AIUsage.
 
 ## Décisions d'architecture (ADR)
 
@@ -106,6 +111,7 @@ SafetyReport, AIUsage.
 | 7 | Distance par centre de commune (haversine SQL), sans PostGIS pour l'instant | Aucune adresse privée géocodée ; pas de dépendance GDAL | Précision à la commune ; PostGIS quand la recherche à l'adresse sera requise |
 | 8 | Justificatifs dans un stockage privé, servis par une vue authentifiée et journalisée | Pièces d'identité : donnée très sensible | En production : bucket S3 privé + URL présignées courtes |
 | 9 | Élève sans compte en phase 1 | Minimisation des données de mineurs | `StudentProfile.user` déjà prévu (nullable) |
+| 11 | Messagerie par interrogation périodique (`?after=`), sans WebSocket | Réseaux instables, pas d'infrastructure temps réel à opérer au lancement | Quelques secondes de latence ; Django Channels le jour où l'usage le justifie |
 | 10 | pgvector / RAG reportés en phase 4 | Pas de contenu pédagogique validé à indexer aujourd'hui | Image `postgis/postgis` extensible le moment venu |
 
 ## Sécurité (état réel)

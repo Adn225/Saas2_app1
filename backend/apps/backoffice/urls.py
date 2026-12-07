@@ -10,5 +10,7 @@ urlpatterns = [
     path("users/<uuid:pk>/status/", views.UserStatusView.as_view()),
     path("payouts/", views.PayoutQueue.as_view()),
     path("payouts/<uuid:pk>/decision/", views.PayoutDecision.as_view()),
+    path("safety-reports/", views.SafetyReportQueue.as_view()),
+    path("safety-reports/<uuid:pk>/decision/", views.SafetyReportDecision.as_view()),
     path("audit-logs/", views.AuditLogList.as_view()),
 ]

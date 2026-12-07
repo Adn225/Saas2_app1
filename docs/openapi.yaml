@@ -338,6 +338,96 @@ paths:
               schema:
                 $ref: '#/components/schemas/AdminPayout'
           description: ''
+  /api/v1/backoffice/safety-reports/:
+    get:
+      operationId: v1_backoffice_safety_reports_list
+      description: Les agents ne lisent une conversation privée que si elle a été
+        signalée.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      - in: query
+        name: reason
+        schema:
+          type: string
+          enum:
+          - child_safety
+          - harassment
+          - inappropriate
+          - off_platform
+          - other
+        description: |-
+          * `inappropriate` - Propos déplacés
+          * `harassment` - Harcèlement ou pression
+          * `off_platform` - Incitation à payer hors plateforme
+          * `child_safety` - Inquiétude pour la sécurité d'un enfant
+          * `other` - Autre
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - dismissed
+          - open
+          - resolved
+        description: |-
+          * `open` - À traiter
+          * `resolved` - Traité
+          * `dismissed` - Classé sans suite
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSafetyReportList'
+          description: ''
+  /api/v1/backoffice/safety-reports/{id}/decision/:
+    post:
+      operationId: v1_backoffice_safety_reports_decision_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SafetyDecisionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SafetyDecisionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SafetyDecisionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SafetyReport'
+          description: ''
   /api/v1/backoffice/users/:
     get:
       operationId: v1_backoffice_users_list
@@ -687,6 +777,218 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Review'
+          description: ''
+  /api/v1/conversations/:
+    get:
+      operationId: v1_conversations_list
+      description: Messagerie parent ↔ enseignant. Seuls les deux participants accèdent
+        au fil (404 pour tout autre).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedConversationList'
+          description: ''
+    post:
+      operationId: v1_conversations_create
+      description: Ouvre (ou retrouve) le fil avec un enseignant. Réservé aux parents.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConversationCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConversationCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConversationCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+          description: ''
+  /api/v1/conversations/{id}/:
+    get:
+      operationId: v1_conversations_retrieve
+      description: Messagerie parent ↔ enseignant. Seuls les deux participants accèdent
+        au fil (404 pour tout autre).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) conversation.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+          description: ''
+  /api/v1/conversations/{id}/messages/:
+    get:
+      operationId: v1_conversations_messages_list
+      description: Messagerie parent ↔ enseignant. Seuls les deux participants accèdent
+        au fil (404 pour tout autre).
+      parameters:
+      - in: query
+        name: after
+        schema:
+          type: string
+        description: 'Date ISO : ne renvoie que les messages plus récents'
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) conversation.
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: Un numéro de page de l'ensemble des résultats.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Nombre de résultats à retourner par page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMessageList'
+          description: ''
+    post:
+      operationId: v1_conversations_messages_create
+      description: Messagerie parent ↔ enseignant. Seuls les deux participants accèdent
+        au fil (404 pour tout autre).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) conversation.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MessageCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MessageCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+          description: ''
+  /api/v1/conversations/{id}/read/:
+    post:
+      operationId: v1_conversations_read_create
+      description: Messagerie parent ↔ enseignant. Seuls les deux participants accèdent
+        au fil (404 pour tout autre).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) conversation.
+        required: true
+      tags:
+      - v1
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/conversations/{id}/report/:
+    post:
+      operationId: v1_conversations_report_create
+      description: Messagerie parent ↔ enseignant. Seuls les deux participants accèdent
+        au fil (404 pour tout autre).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: Un(une) Chaîne UUID identifiant ce(cette) conversation.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SafetyReportCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SafetyReportCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SafetyReportCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
           description: ''
   /api/v1/education/levels/:
     get:
@@ -2348,6 +2650,58 @@ components:
       - city_name
       - id
       - name
+    Conversation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        my_role:
+          type: string
+          readOnly: true
+        other_name:
+          type: string
+          readOnly: true
+        teacher_id:
+          type: string
+          format: uuid
+          readOnly: true
+        last_message:
+          type: string
+          nullable: true
+          readOnly: true
+        last_message_at:
+          type: string
+          format: date-time
+          nullable: true
+        unread_count:
+          type: integer
+          readOnly: true
+        contacts_unlocked:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - contacts_unlocked
+      - created_at
+      - id
+      - last_message
+      - my_role
+      - other_name
+      - teacher_id
+      - unread_count
+    ConversationCreateRequest:
+      type: object
+      properties:
+        teacher:
+          type: string
+          format: uuid
+      required:
+      - teacher
     Country:
       type: object
       properties:
@@ -2473,6 +2827,37 @@ components:
       - name
       - order
       - system
+    Message:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        body:
+          type: string
+          maxLength: 2000
+        mine:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - body
+      - created_at
+      - id
+      - mine
+    MessageCreateRequest:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 2000
+      required:
+      - body
     MethodEnum:
       enum:
       - wave
@@ -2652,6 +3037,52 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Booking'
+    PaginatedConversationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Conversation'
+    PaginatedMessageList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
     PaginatedNotificationList:
       type: object
       required:
@@ -2744,6 +3175,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PublicReview'
+    PaginatedSafetyReportList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SafetyReport'
     PaginatedSessionList:
       type: object
       required:
@@ -3227,6 +3681,20 @@ components:
           nullable: true
       required:
       - title
+    ReasonEnum:
+      enum:
+      - inappropriate
+      - harassment
+      - off_platform
+      - child_safety
+      - other
+      type: string
+      description: |-
+        * `inappropriate` - Propos déplacés
+        * `harassment` - Harcèlement ou pression
+        * `off_platform` - Incitation à payer hors plateforme
+        * `child_safety` - Inquiétude pour la sécurité d'un enfant
+        * `other` - Autre
     ReasonRequest:
       type: object
       properties:
@@ -3358,6 +3826,104 @@ components:
       description: |-
         * `parent` - parent
         * `teacher` - teacher
+    SafetyDecisionDecisionEnum:
+      enum:
+      - resolved
+      - dismissed
+      type: string
+      description: |-
+        * `resolved` - resolved
+        * `dismissed` - dismissed
+    SafetyDecisionRequest:
+      type: object
+      properties:
+        decision:
+          $ref: '#/components/schemas/SafetyDecisionDecisionEnum'
+        note:
+          type: string
+          minLength: 1
+          maxLength: 2000
+      required:
+      - decision
+      - note
+    SafetyReport:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        reason:
+          $ref: '#/components/schemas/ReasonEnum'
+        reason_label:
+          type: string
+        details:
+          type: string
+          maxLength: 2000
+        status:
+          $ref: '#/components/schemas/SafetyReportStatusEnum'
+        reporter_name:
+          type: string
+        parent:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        teacher:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        reported_message_id:
+          type: string
+          format: uuid
+        messages:
+          type: array
+          items: {}
+          readOnly: true
+        resolution_note:
+          type: string
+        handled_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - messages
+      - parent
+      - reason
+      - reason_label
+      - reported_message_id
+      - reporter_name
+      - teacher
+    SafetyReportCreateRequest:
+      type: object
+      properties:
+        reason:
+          $ref: '#/components/schemas/ReasonEnum'
+        details:
+          type: string
+          default: ''
+          maxLength: 2000
+        message:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - reason
+    SafetyReportStatusEnum:
+      enum:
+      - open
+      - resolved
+      - dismissed
+      type: string
+      description: |-
+        * `open` - À traiter
+        * `resolved` - Traité
+        * `dismissed` - Classé sans suite
     Session:
       type: object
       properties:

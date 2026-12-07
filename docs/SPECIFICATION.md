@@ -21,7 +21,7 @@ Ce document traduit le cahier des charges de référence en périmètre livrable
 | M10 | Séances & qualité | Démarrage/fin horodatés, code de confirmation parental, rapport, évaluation multicritère | 1 | ✅ |
 | M11 | Notifications | Notifications in-app sur chaque événement | 1 | ✅ in-app / ⏳ push, SMS, e-mail transactionnel |
 | M12 | Back-office | KPI, vérifications, utilisateurs (suspension), retraits, journal d'audit | 1 | ✅ |
-| M13 | Messagerie sécurisée | Parent↔enseignant modérée | 1+ | ⏳ |
+| M13 | Messagerie sécurisée | Fil parent ↔ enseignant, non-lus, blocage des coordonnées avant paiement, signalement confidentiel, file de modération | 1 | ✅ texte / ⏳ pièces jointes, temps réel |
 | M14 | Ressources pédagogiques, QCM, progression, abonnements Premium | | 2 | ⏳ |
 | M15 | Établissements (multi-tenant) | | 3 | ⏳ |
 | M16 | IA pédagogique (RAG, assistant, matching explicable) | | 4 | ⏳ |
@@ -38,6 +38,10 @@ Ce document traduit le cahier des charges de référence en périmètre livrable
 7. **Géolocalisation par commune** : on ne stocke aucune coordonnée de domicile. La distance est calculée entre centres de communes. PostGIS sera introduit quand la recherche à l'adresse sera nécessaire (image Docker déjà compatible).
 8. **Les fonds ne sont jamais détenus par EduLink** : encaissement et reversements passeront par un prestataire agréé. L'application enregistre les écritures ; un agent constate le versement.
 9. Les coordonnées des communes du jeu de démonstration sont approximatives et à vérifier avant production.
+10. **Messagerie** : seul le parent ouvre un fil (jamais l'élève, jamais l'enseignant en premier) ; un fil par binôme
+    parent-enseignant ; numéros de téléphone et e-mails refusés tant qu'aucune réservation payée n'existe entre eux
+    (protection contre le contournement de la plateforme et le démarchage) ; actualisation par interrogation périodique
+    plutôt que WebSocket ; les agents ne lisent un fil que s'il a été signalé.
 
 ## 3. Matrice des rôles et permissions
 
@@ -64,6 +68,10 @@ Rôles : **P** parent, **E** enseignant, **O** agent opérationnel, **S** super-
 | Payer | ✗ | propre | ✗ | ✗ | ✗ |
 | Évaluer l'enseignant | ✗ | propre, réservation terminée | ✗ | ✗ | ✗ |
 | Gains, demande de retrait | ✗ | ✗ | propre | ✗ | ✗ |
+| Ouvrir une conversation avec un enseignant publié | ✗ | ✔ | ✗ | ✗ | ✗ |
+| Lire / écrire dans une conversation | ✗ | propre | propre (après le 1er message du parent) | ✗ | ✗ |
+| Signaler une conversation | ✗ | propre | propre | ✗ | ✗ |
+| Lire une conversation signalée, traiter le signalement | ✗ | ✗ | ✗ | ✔ | ✔ |
 | KPI, utilisateurs, file des retraits | ✗ | ✗ | ✗ | ✔ | ✔ |
 | Suspendre un administrateur | ✗ | ✗ | ✗ | ✗ | ✔ |
 | Journal d'audit | ✗ | ✗ | ✗ | ✗ | ✔ |
@@ -104,9 +112,10 @@ Chaque critère ✅ est couvert par un test automatisé (`backend/apps/*/tests`)
 | P1 | Annulation / remboursement | Règle des 24 h ; séances annulées ; demande de remboursement créée | ✅ |
 | P1 | Gains & retraits | Net = séances réalisées et payées − commission ; retrait ≤ solde, minimum 1 000 XOF | ✅ |
 | P1 | Back-office | Fermé aux rôles non administrateurs ; un agent ne peut suspendre ni lui-même ni un administrateur | ✅ |
+| P1 | Messagerie | Un seul fil par binôme ; l'enseignant ne peut pas écrire le premier ; tiers et agents → 404 ; coordonnées refusées avant réservation payée, acceptées après ; une notification par salve de non-lus ; signalement invisible pour l'autre partie ; traitement réservé aux agents, note obligatoire | ✅ |
 | P1 | Agrégateur de paiement réel | Transactions Wave / Orange / MTN / Moov / carte de bout en bout en environnement de test du prestataire | ⏳ |
 | P1 | SMS OTP réel | Passerelle SMS branchée sur `SMS_BACKEND` | ⏳ |
-| P2 | Messagerie, carte, abonnement mensuel, devis, remplaçant, Google/Apple, 2FA | | ⏳ |
+| P2 | Carte, abonnement mensuel, devis, remplaçant, Google/Apple, 2FA | | ⏳ |
 
 ## 6. Prérequis externes (bloquants pour la production)
 

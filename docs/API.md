@@ -1,7 +1,7 @@
 # Endpoints de l'API REST (v1)
 
 Généré depuis `docs/openapi.yaml` (source de vérité ; Swagger interactif sur `/api/docs/`).
-Régénérer : `python manage.py spectacular --file ../docs/openapi.yaml`.
+Régénérer : `python manage.py spectacular --file ../docs/openapi.yaml && python scripts/gen_api_md.py`.
 
 « JWT » = en-tête `Authorization: Bearer <access>`. Les contrôles de rôle et de propriété sont décrits dans `docs/SPECIFICATION.md` §3.
 
@@ -20,6 +20,8 @@ Régénérer : `python manage.py spectacular --file ../docs/openapi.yaml`.
 | GET | `/api/v1/backoffice/kpis/` | JWT |  |
 | GET | `/api/v1/backoffice/payouts/` | JWT |  |
 | POST | `/api/v1/backoffice/payouts/{id}/decision/` | JWT | Enregistre le résultat d'un reversement effectué via le prestataire habilité. |
+| GET | `/api/v1/backoffice/safety-reports/` | JWT | Les agents ne lisent une conversation privée que si elle a été signalée. |
+| POST | `/api/v1/backoffice/safety-reports/{id}/decision/` | JWT |  |
 | GET | `/api/v1/backoffice/users/` | JWT |  |
 | POST | `/api/v1/backoffice/users/{id}/status/` | JWT |  |
 | GET | `/api/v1/backoffice/verifications/` | JWT |  |
@@ -31,6 +33,13 @@ Régénérer : `python manage.py spectacular --file ../docs/openapi.yaml`.
 | POST | `/api/v1/bookings/{id}/cancel/` | JWT | Un utilisateur ne voit que les réservations où il est parent ou enseignant. |
 | POST | `/api/v1/bookings/{id}/decline/` | JWT | Un utilisateur ne voit que les réservations où il est parent ou enseignant. |
 | POST | `/api/v1/bookings/{id}/review/` | JWT | Un utilisateur ne voit que les réservations où il est parent ou enseignant. |
+| GET | `/api/v1/conversations/` | JWT | Messagerie parent ↔ enseignant. Seuls les deux participants accèdent au fil (404 pour tout autre). |
+| POST | `/api/v1/conversations/` | JWT | Ouvre (ou retrouve) le fil avec un enseignant. Réservé aux parents. |
+| GET | `/api/v1/conversations/{id}/` | JWT | Messagerie parent ↔ enseignant. Seuls les deux participants accèdent au fil (404 pour tout autre). |
+| GET | `/api/v1/conversations/{id}/messages/` | JWT | Messagerie parent ↔ enseignant. Seuls les deux participants accèdent au fil (404 pour tout autre). |
+| POST | `/api/v1/conversations/{id}/messages/` | JWT | Messagerie parent ↔ enseignant. Seuls les deux participants accèdent au fil (404 pour tout autre). |
+| POST | `/api/v1/conversations/{id}/read/` | JWT | Messagerie parent ↔ enseignant. Seuls les deux participants accèdent au fil (404 pour tout autre). |
+| POST | `/api/v1/conversations/{id}/report/` | JWT | Messagerie parent ↔ enseignant. Seuls les deux participants accèdent au fil (404 pour tout autre). |
 | GET | `/api/v1/education/levels/` | Public |  |
 | GET | `/api/v1/education/subjects/` | Public |  |
 | GET | `/api/v1/geo/cities/` | Public |  |

@@ -14,6 +14,7 @@ v1 = [
     path("", include("apps.teachers.urls")),
     path("", include("apps.bookings.urls")),
     path("", include("apps.payments.urls")),
+    path("", include("apps.messaging.urls")),
     path("backoffice/", include("apps.backoffice.urls")),
 ]
 
