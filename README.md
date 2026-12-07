@@ -70,6 +70,7 @@ cd backend && DJANGO_DEBUG=1 pytest     # tests unitaires et d'intégration de l
 cd backend && ruff check .
 cd web && npm run lint && npm run build
 cd web && npm run e2e                    # parcours complet, API démarrée (voir web/README.md)
+cd web && npm run e2e:messaging          # messagerie et signalement
 ```
 
 La CI (`.github/workflows/ci.yml`) exécute lint, vérification des migrations, tests, contrôle de la configuration

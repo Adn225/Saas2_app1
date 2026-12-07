@@ -18,12 +18,19 @@ const [bookingId, bookingParent] = djangoShell(
 ).split(" ");
 const hasBooking = /^[0-9a-f-]{36}$/.test(bookingId) && bookingParent.endsWith("@demo.edulink.test");
 
+// Conversation la plus récente contenant des messages (fil, liste, signalements).
+const [conversationId, conversationParent, conversationTeacher] = djangoShell(
+  "from apps.messaging.models import Conversation; c = Conversation.objects.filter(last_message_at__isnull=False).select_related('parent__user', 'teacher__user').order_by('-last_message_at').first(); print(' '.join([str(c.pk), c.parent.user.email, c.teacher.user.email]) if c else 'aucune - -')",
+).split(" ");
+const hasConversation = /^[0-9a-f-]{36}$/.test(conversationId) && conversationParent.endsWith("@demo.edulink.test");
+
 const ACCOUNTS = {
   public: null,
   parent: "parent@demo.edulink.test",
   teacher: "enseignant1@demo.edulink.test",
   admin: "admin@demo.edulink.test",
   ...(hasBooking ? { bookingParent } : {}),
+  ...(hasConversation ? { conversationParent, conversationTeacher } : {}),
 };
 
 const SHOTS = [
@@ -52,6 +59,15 @@ const SHOTS = [
   ["admin", "admin-utilisateurs", "/admin/utilisateurs"],
   ["admin", "admin-retraits", "/admin/retraits"],
   ["admin", "admin-journal", "/admin/journal"],
+  ["admin", "admin-signalements", "/admin/signalements"],
+  ["parent", "messagerie-vide", "/parent/messages"],
+  ...(hasConversation
+    ? [
+        ["conversationParent", "messagerie-fil-parent", `/parent/messages?c=${conversationId}`],
+        ["conversationParent", "messagerie-liste-parent", "/parent/messages"],
+        ["conversationTeacher", "messagerie-fil-enseignant", `/enseignant/messages?c=${conversationId}`],
+      ]
+    : []),
 ].filter(([, name]) => !filter || name.includes(filter));
 
 const VARIANTS = [

@@ -8,6 +8,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 - Messagerie parent ↔ enseignant : un fil par binôme ouvert par le parent, compteur de non-lus, notification
   par salve, blocage des numéros de téléphone et e-mails tant qu'aucune réservation n'est payée.
 - Signalement confidentiel d'une conversation et file de traitement au back-office ; indicateur dédié.
+- Web : pages Messages (parent et enseignant), bouton « Contacter », pastille de non-lus, signalement,
+  page d'administration des signalements ; test de bout en bout `npm run e2e:messaging`.
 - `backend/scripts/gen_api_md.py` pour régénérer `docs/API.md`.
 
 ## [0.1.0] — 2026-12-06

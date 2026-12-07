@@ -90,3 +90,16 @@ export function sessionPrice(hourlyRate: number, minutes: number): number {
   // Même arrondi que le backend (bookings/services.py : round(rate * minutes / 60)).
   return Math.round((hourlyRate * minutes) / 60);
 }
+
+const dayLabel = new Intl.DateTimeFormat("fr-FR", { timeZone: TIME_ZONE, weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const dayKey = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" });
+
+/** « lundi 7 décembre 2026 » — séparateur de jour dans un fil de messages. */
+export function formatDay(iso: string): string {
+  return dayLabel.format(new Date(iso));
+}
+
+/** Clé de jour (AAAA-MM-JJ, fuseau d'Abidjan) pour regrouper des messages. */
+export function dayKeyOf(iso: string): string {
+  return dayKey.format(new Date(iso));
+}

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
@@ -21,11 +22,13 @@ import { useToast } from "@/components/ui/Toast";
 
 const ROLE_FILTERS = ["parent", "teacher", "ops_admin", "super_admin"] as const;
 
-export default function UsersPage() {
+function UsersView() {
   const toast = useToast();
   const { user: me } = useAuth();
-  const [input, setInput] = useState("");
-  const [q, setQ] = useState("");
+  // ?q=… permet d'arriver ici depuis un signalement avec la recherche déjà lancée.
+  const initialQuery = useSearchParams().get("q") ?? "";
+  const [input, setInput] = useState(initialQuery);
+  const [q, setQ] = useState(initialQuery);
   const [role, setRole] = useState("");
   const [page, setPage] = useState(1);
   const [target, setTarget] = useState<User | null>(null);
@@ -134,5 +137,13 @@ export default function UsersPage() {
         </div>
       </Modal>
     </>
+  );
+}
+
+export default function UsersPage() {
+  return (
+    <Suspense fallback={<SkeletonList rows={5} />}>
+      <UsersView />
+    </Suspense>
   );
 }

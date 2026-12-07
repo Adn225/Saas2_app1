@@ -112,5 +112,17 @@ export const t = {
     suspended: "Suspendu",
     deactivated: "Désactivé",
   },
+  safetyReason: {
+    inappropriate: "Propos déplacés",
+    harassment: "Harcèlement ou pression",
+    off_platform: "Incitation à payer hors plateforme",
+    child_safety: "Inquiétude pour la sécurité d'un enfant",
+    other: "Autre",
+  },
+  safetyStatus: {
+    open: "À traiter",
+    resolved: "Traité",
+    dismissed: "Classé sans suite",
+  },
   weekdays: ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"],
 } as const;

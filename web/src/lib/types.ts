@@ -347,7 +347,7 @@ export interface AppNotification {
   kind: string;
   title: string;
   body: string;
-  data: { booking_id?: string; session_id?: string };
+  data: { booking_id?: string; session_id?: string; conversation_id?: string; as_role?: "parent" | "teacher" };
   read_at: string | null;
   created_at: string;
 }
@@ -367,6 +367,7 @@ export interface Kpis {
   gmv_test: number;
   payouts_pending: number;
   refunds_pending: number;
+  safety_reports_open: number;
   parent_satisfaction: number | null;
   currency: string;
 }
@@ -405,4 +406,58 @@ export interface TeacherSearchParams {
   verified?: string;
   ordering?: string;
   page?: string;
+}
+
+// --- Messagerie parent ↔ enseignant (backend/apps/messaging) ---
+
+export interface Conversation {
+  id: string;
+  my_role: "parent" | "teacher";
+  other_name: string;
+  teacher_id: string;
+  /** Aperçu (120 caractères) du dernier message, null si le fil est vide. */
+  last_message: string | null;
+  last_message_at: string | null;
+  unread_count: number;
+  /** true dès qu'une réservation payée existe entre les deux : coordonnées autorisées. */
+  contacts_unlocked: boolean;
+  created_at: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  body: string;
+  mine: boolean;
+  created_at: string;
+}
+
+export type SafetyReason = "inappropriate" | "harassment" | "off_platform" | "child_safety" | "other";
+export type SafetyReportStatus = "open" | "resolved" | "dismissed";
+
+export interface SafetyReportInput {
+  reason: SafetyReason;
+  details: string;
+  message?: string | null;
+}
+
+export interface SafetyParty {
+  id: string;
+  name: string;
+  status: User["status"];
+}
+
+export interface SafetyReport {
+  id: string;
+  reason: SafetyReason;
+  reason_label: string;
+  details: string;
+  status: SafetyReportStatus;
+  reporter_name: string;
+  parent: SafetyParty;
+  teacher: SafetyParty;
+  reported_message_id: string | null;
+  messages: { id: string; from: "parent" | "teacher"; body: string; created_at: string }[];
+  resolution_note: string;
+  handled_at: string | null;
+  created_at: string;
 }

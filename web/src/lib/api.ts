@@ -13,6 +13,8 @@ import type {
   Booking,
   BookingInput,
   BookingStatus,
+  ChatMessage,
+  Conversation,
   Child,
   ChildInput,
   Commune,
@@ -32,6 +34,8 @@ import type {
   Qualification,
   Review,
   ReviewInput,
+  SafetyReport,
+  SafetyReportInput,
   SessionReport,
   SessionReportInput,
   Subject,
@@ -407,6 +411,23 @@ export const api = {
       post<Payout>("/teacher/payouts/", data),
   },
 
+  messaging: {
+    conversations: (as: "parent" | "teacher") =>
+      request<Paginated<Conversation>>("/conversations/", { query: { as, page_size: 50 } }),
+    conversation: (id: string) => request<Conversation>(`/conversations/${id}/`),
+    /** Ouvre (ou retrouve) le fil avec un enseignant — réservé aux parents. */
+    open: (teacher: string) => post<Conversation>("/conversations/", { teacher }),
+    /** Page 1 = messages les plus récents, en ordre chronologique ; page 2 = plus anciens. */
+    messages: (id: string, page = 1) =>
+      request<Paginated<ChatMessage>>(`/conversations/${id}/messages/`, { query: { page } }),
+    /** Interrogation périodique : uniquement les messages postérieurs à `after` (ISO). */
+    messagesAfter: (id: string, after: string) =>
+      request<{ results: ChatMessage[] }>(`/conversations/${id}/messages/`, { query: { after } }),
+    send: (id: string, body: string) => post<ChatMessage>(`/conversations/${id}/messages/`, { body }),
+    markRead: (id: string) => post<void>(`/conversations/${id}/read/`),
+    report: (id: string, data: SafetyReportInput) => post<{ detail: string }>(`/conversations/${id}/report/`, data),
+  },
+
   notifications: {
     list: () => request<Paginated<AppNotification>>("/notifications/", { query: { page_size: 15 } }),
     markRead: (id: string) => post<AppNotification>(`/notifications/${id}/read/`),
@@ -426,6 +447,10 @@ export const api = {
       request<Paginated<AdminPayout>>("/backoffice/payouts/", { query: { status, page } }),
     decidePayout: (id: string, decision: "paid" | "rejected", note: string) =>
       post<AdminPayout>(`/backoffice/payouts/${id}/decision/`, { decision, note }),
+    safetyReports: (status: string, page = 1) =>
+      request<Paginated<SafetyReport>>("/backoffice/safety-reports/", { query: { status, page } }),
+    decideSafetyReport: (id: string, decision: "resolved" | "dismissed", note: string) =>
+      post<SafetyReport>(`/backoffice/safety-reports/${id}/decision/`, { decision, note }),
     auditLogs: (page = 1) => request<Paginated<AuditLog>>("/backoffice/audit-logs/", { query: { page } }),
   },
 };

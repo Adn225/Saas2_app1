@@ -15,6 +15,10 @@ import { usePopover } from "./usePopover";
 /** Page à ouvrir pour une notification, selon son type et le rôle destinataire. */
 function targetOf(n: AppNotification): string | null {
   const bookingId = n.data.booking_id;
+  if (n.kind === "message.new") {
+    const base = n.data.as_role === "teacher" ? "/enseignant/messages" : "/parent/messages";
+    return n.data.conversation_id ? `${base}?c=${n.data.conversation_id}` : base;
+  }
   if (n.kind === "booking.requested") return "/enseignant/demandes";
   if (n.kind === "booking.confirmed") return "/enseignant/seances";
   if (n.kind === "booking.cancelled") return null;

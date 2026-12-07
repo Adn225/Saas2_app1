@@ -12,6 +12,7 @@ import { BookingTimeline } from "@/components/bookings/BookingTimeline";
 import { PaymentPanel } from "@/components/bookings/PaymentPanel";
 import { ReportView } from "@/components/bookings/ReportView";
 import { ReviewForm } from "@/components/bookings/ReviewForm";
+import { ContactTeacherButton } from "@/components/messaging/ContactTeacherButton";
 import { Alert, ErrorState, FormError } from "@/components/ui/Alert";
 import { BookingStatusBadge, SessionStatusBadge } from "@/components/ui/Badge";
 import { Button, LinkButton } from "@/components/ui/Button";
@@ -199,7 +200,10 @@ export default function BookingDetailPage() {
             </dl>
           </Card>
 
-          {cancellable && <CancelBooking booking={booking} onDone={(b) => { setData(b); toast.success("Réservation annulée."); }} />}
+          <div className="flex flex-wrap gap-2">
+            <ContactTeacherButton teacherId={booking.teacher_id} teacherName={booking.teacher_name} label="Écrire à l'enseignant" />
+            {cancellable && <CancelBooking booking={booking} onDone={(b) => { setData(b); toast.success("Réservation annulée."); }} />}
+          </div>
         </div>
 
         <aside aria-label="Suivi">

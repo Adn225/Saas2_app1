@@ -9,6 +9,7 @@ import { t } from "@/lib/strings";
 import type { Availability } from "@/lib/types";
 import { ErrorState } from "@/components/ui/Alert";
 import { Avatar } from "@/components/ui/Avatar";
+import { ContactTeacherButton } from "@/components/messaging/ContactTeacherButton";
 import { VerifiedBadge } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -218,6 +219,9 @@ export function TeacherProfile({ id }: { id: string }) {
             <LinkButton href={bookHref} size="lg" block className="mt-4">
               Réserver un cours
             </LinkButton>
+            <div className="mt-2">
+              <ContactTeacherButton teacherId={teacher.id} teacherName={teacher.full_name} block size="lg" label="Contacter l'enseignant" />
+            </div>
             <ul className="mt-5 space-y-2.5 text-sm text-muted">
               <li className="flex gap-2.5">
                 <Icon name="check" size={16} />
@@ -237,12 +241,15 @@ export function TeacherProfile({ id }: { id: string }) {
       </div>
 
       <div className="h-20 lg:hidden" aria-hidden="true" />
-      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-4 border-t border-line bg-surface px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
-        <p>
-          <span className="font-display text-lg font-bold">{formatMoney(teacher.hourly_rate)}</span>
-          <span className="text-sm text-muted"> / heure</span>
+      <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t border-line bg-surface px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+        <p className="leading-tight">
+          <span className="block font-display text-lg font-bold">{formatMoney(teacher.hourly_rate)}</span>
+          <span className="block text-[13px] text-muted">par heure</span>
         </p>
-        <LinkButton href={bookHref}>Réserver</LinkButton>
+        <div className="flex gap-2">
+          <ContactTeacherButton teacherId={teacher.id} teacherName={teacher.full_name} label="Écrire" />
+          <LinkButton href={bookHref}>Réserver</LinkButton>
+        </div>
       </div>
     </>
   );

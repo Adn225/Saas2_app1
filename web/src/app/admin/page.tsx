@@ -53,6 +53,7 @@ export default function AdminKpisPage() {
           <Section title="À traiter">
             <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
               <QueueLink href="/admin/verifications" count={k.verifications_pending} label="Dossiers enseignants à vérifier" />
+              <QueueLink href="/admin/signalements" count={k.safety_reports_open} label="Signalements de conversations à traiter" />
               <QueueLink href="/admin/retraits" count={k.payouts_pending} label="Retraits à verser" />
               <li className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
                 <span className="font-display text-lg font-bold text-muted">{k.refunds_pending}</span>

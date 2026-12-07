@@ -118,3 +118,38 @@ export function useAction<Args extends unknown[], R>(action: (...args: Args) => 
 
   return { run, pending, error, clearError: () => setError(undefined) };
 }
+
+/**
+ * Appelle `callback` à intervalle régulier, uniquement quand l'onglet est visible : l'interrogation
+ * est suspendue en arrière-plan (coût de données), puis relancée immédiatement au retour.
+ */
+export function usePolling(callback: () => void, intervalMs: number, enabled = true) {
+  const tick = useEffectEvent(callback);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let timer: number | undefined;
+    const stop = () => {
+      if (timer !== undefined) window.clearInterval(timer);
+      timer = undefined;
+    };
+    const start = () => {
+      stop();
+      timer = window.setInterval(() => tick(), intervalMs);
+    };
+    const onVisibility = () => {
+      if (document.hidden) {
+        stop();
+      } else {
+        tick();
+        start();
+      }
+    };
+    if (!document.hidden) start();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [intervalMs, enabled]);
+}

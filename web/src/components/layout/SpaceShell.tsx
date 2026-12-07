@@ -25,8 +25,26 @@ export interface NavItem {
   icon: IconName;
   /** Présent dans la barre d'onglets mobile (4 au maximum) ; les autres vont dans « Plus ». */
   primary?: boolean;
+  /** Compteur affiché sur l'entrée (ex. messages non lus). */
+  badge?: number;
   /** Réservé à certains rôles (ex. journal d'audit). */
   hidden?: boolean;
+}
+
+function NavBadge({ count, floating }: { count?: number; floating?: boolean }) {
+  if (!count) return null;
+  return (
+    <span
+      data-testid="nav-badge"
+      className={cn(
+        "flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger px-1 text-[11px] font-bold leading-none text-white",
+        floating ? "absolute -right-2.5 -top-1" : "ml-auto",
+      )}
+    >
+      {count > 9 ? "9+" : count}
+      <span className="sr-only"> non lu{count > 1 ? "s" : ""}</span>
+    </span>
+  );
 }
 
 function isActive(pathname: string, href: string, root: string) {
@@ -126,6 +144,7 @@ export function SpaceShell({ space, nav, children }: SpaceShellProps) {
                   >
                     <Icon name={item.icon} />
                     {item.label}
+                    <NavBadge count={item.badge} />
                   </Link>
                 </li>
               );
@@ -156,7 +175,10 @@ export function SpaceShell({ space, nav, children }: SpaceShellProps) {
                     active ? "text-primary-text" : "text-muted",
                   )}
                 >
-                  <Icon name={item.icon} size={21} />
+                  <span className="relative">
+                    <Icon name={item.icon} size={21} />
+                    <NavBadge count={item.badge} floating />
+                  </span>
                   {item.short ?? item.label}
                 </Link>
               </li>
@@ -173,7 +195,10 @@ export function SpaceShell({ space, nav, children }: SpaceShellProps) {
                   moreActive ? "text-primary-text" : "text-muted",
                 )}
               >
-                <Icon name="more" size={21} />
+                <span className="relative">
+                  <Icon name="more" size={21} />
+                  <NavBadge count={secondary.reduce((sum, item) => sum + (item.badge ?? 0), 0)} floating />
+                </span>
                 Plus
               </button>
             </li>
@@ -198,6 +223,7 @@ export function SpaceShell({ space, nav, children }: SpaceShellProps) {
                 >
                   <Icon name={item.icon} size={20} />
                   {item.label}
+                  <NavBadge count={item.badge} />
                 </Link>
               </li>
             );
